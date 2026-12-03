@@ -46,16 +46,16 @@ _arguments -S \
   '-stdin[Specify that input should be read from stdin rather than from files]' \
   '-stdout[Specify that the first output file should go to stdout]' \
   '-encoding[Specify the encoding to be used for plain text or HTML output files]:name' \
-  '-inputencoding[Force all plain text input files to be interpreted using the specified encoding]' \
+  '-inputencoding[Force all plain text input files to be interpreted using the specified encoding]:encoding' \
   '-format[Force all input files to be interpreted using the indicated format]:format:($format)' \
   '-font[Specify the name of the font to be used for converting plain to rich text]:font' \
   '-fontsize[Specify the size in points of the font to be used for converting plain to rich text]:size' \
   '-noload[Do not load subsidiary resources]' \
   '-nostore[Do not write out subsidiary resources]' \
   '-baseurl[Specify a base URL to be used for relative URLs]:url' \
-  '-timeout[Specify the time in seconds to wait for resources to load]' \
-  '-textsizemultiplier[Specify a numeric factor by which to multiply font sizes]' \
-  '-excludeelements[Specify which HTML elements should not used in generated HTML]:tags' \
+  '-timeout[Specify the time in seconds to wait for resources to load]:seconds' \
+  '-textsizemultiplier[Specify a numeric factor by which to multiply font sizes]:factor' \
+  '-excludedelements[Specify which elements to exclude from HTML output]:tags' \
   '-prefixspaces[Specify the number of spaces by which to indent nested elements]:spaces' \
   '-strip[Do not copy metadata from input files to output files]' \
   '-title[Specify the title metadata attribute for output files]:title' \
