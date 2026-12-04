@@ -38,12 +38,12 @@ _arguments -s \
   '-b[Show Bonjour advertised networkQuality servers]' \
   '-B[Run against specified Bonjour instance]:name' \
   '-C[Use custom configuration URL or path]:url_or_path:_urls' \
-  '-f[Force usage of a specific protocol selection]:option:(h1 h2 h3 L4S noL4S)' \
+  '-f+[Force protocol selections]:protocol:_values -s , protocol h1 h2 h3 L4S noL4S' \
   '-I[Bind test to interface]:interface:_net_interfaces' \
   '-M[Maximum runtime in seconds]:seconds' \
   '-r[Connect to host or IP]:host' \
   '-S[Create a networkQuality server-instance running locally on the specified port]:port' \
-  '-c[Produce computer-readable output]:file:_files' \
+  '-c[Produce computer-readable output]::file:_files' \
   '-d[Do not run a download test(implies -s)]' \
   '-h[Show help]' \
   '-k[Disable verification of the server identity via TLS]' \
