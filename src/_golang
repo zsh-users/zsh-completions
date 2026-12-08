@@ -1197,6 +1197,10 @@ case $state in
                   '-unusedstringmethods[list of methods whose results must be used]:string' \
                   '*:files:_files'
                 ;;
+              (*)
+                # unsupported commands or custom commands
+                _arguments '*: :_normal'
+                ;;
             esac
             ;;
         esac
