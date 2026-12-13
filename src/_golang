@@ -302,9 +302,9 @@ __golang_packages() {
   done
   # no special treatment for
   # - relative paths starting with ..
-  # - absolute path starting with /
+  # - paths starting with / or ~
   # - variables, substitutions, subshells
-  if [[ $words[$CURRENT] = ..* || $words[$CURRENT] = \$* || $words[$CURRENT] = /* ]]; then
+  if [[ $words[$CURRENT] = (..|\$|/|\~)* ]]; then
     _path_files $@ -/ -g '*.go'
   else
     # go build accepts paths relative to the cwd but they must start with './', so prefix them
@@ -713,10 +713,11 @@ case $state in
         ;;
 
       (run)
-        _arguments \
+        _arguments -A '-*' \
           ${build_flags[@]} \
           '-exec[invoke the binary using xprog]:xporg' \
-          '*:importpaths:__golang_packages'
+          '1:importpath:__golang_packages' \
+          '*:argument:{ compset -P 1 "-*="; _files }'
         ;;
 
       (telemetry)
