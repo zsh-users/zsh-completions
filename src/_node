@@ -62,9 +62,14 @@ _node_args() {
 }
 
 _node_scripts() {
+  (( $+commands[jq] )) || return 1
   local -a scripts=()
-  if (( $+commands[jq] )) && [[ -e package.json ]]; then
-    scripts=(${(@f)"$(jq -r '.scripts | keys[]' package.json | sed 's/:/\\:/g')"})
+  local dir=${PWD:A}
+  while [[ $dir != / && ! -f $dir/package.json ]]; do
+    dir=${dir:h}
+  done
+  if [[ -f $dir/package.json ]]; then
+    scripts=(${(@f)"$(jq -r '.scripts | objects | keys[]' "$dir/package.json" 2>/dev/null | sed 's/:/\\:/g')"})
   fi
   _describe 'scripts' scripts
 }
