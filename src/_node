@@ -65,11 +65,11 @@ _node_scripts() {
   (( $+commands[jq] )) || return 1
   local -a scripts=()
   local dir=${PWD:A}
-  while [[ $dir != / && ! -f $dir/package.json ]]; do
+  while [[ $dir != / && ! ( -f $dir/package.json && -s $dir/package.json ) ]]; do
     dir=${dir:h}
   done
-  if [[ -f $dir/package.json ]]; then
-    scripts=(${(@f)"$(jq -r '.scripts | objects | keys[]' "$dir/package.json" 2>/dev/null | sed 's/:/\\:/g')"})
+  if [[ -f $dir/package.json && -s $dir/package.json ]]; then
+    scripts=(${(@f)"$(jq -r '.scripts | objects | with_entries(select(.value | type == "string")) | keys[]' "$dir/package.json" 2>/dev/null | sed 's/:/\\:/g')"})
   fi
   _describe 'scripts' scripts
 }
