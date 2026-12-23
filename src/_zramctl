@@ -55,20 +55,27 @@ _zramctl_output_columns() {
   _values -s ',' column $columns
 }
 
+(( $+functions[_zramctl_devices] )) ||
+_zramctl_devices() {
+  local -a devices=(/dev/zram<->(N))
+  _wanted devices expl 'zram device' compadd -a devices
+}
+
 _arguments \
   '(- *)'{-h,--help}'[display help]' \
   '(- *)'{-V,--version}'[display version]' \
-  '(-a --algorithm)'{-a,--algorithm}'[compression algorithm to use]:algorithm:(lzo lz4 lz4hc deflate 842 zstd)' \
-  '(-b --bytes)'{-b,--bytes}'[print sizes in bytes rather than in human readable format]:bytes' \
+  '(-a --algorithm)'{-a,--algorithm=}'[compression algorithm to use]:algorithm:(lzo lz4 lz4hc deflate 842 zstd)' \
+  '(-b --bytes)'{-b,--bytes}'[print sizes in bytes rather than in human readable format]' \
   '(-f --find)'{-f,--find}'[find a free device]' \
   '(-n --noheadings)'{-n,--noheadings}'[do not print headings]' \
-  '(-o --output)'{-o,--output}'[output columns]:columns:_zramctl_output_columns' \
+  '(-o --output)'{-o,--output=}'[output columns]:columns:_zramctl_output_columns' \
   '(-o --output --output-all)--output-all[output all columns]' \
-  '(-p --algorithm-params)'{-p,--algorithm-params}'[algorithm parameters to use]' \
+  '(-p --algorithm-params)'{-p,--algorithm-params=}'[algorithm parameters to use]:parameters' \
   '--raw[use raw status output format]' \
   '(-r --reset)'{-r,--reset}'[reset all specified devices]' \
-  '(-s --size)'{-s,--size}'[device size]:size' \
-  '(-t --streams)'{-t,--streams}'[number of compression streams]:number'
+  '(-s --size)'{-s,--size=}'[device size]:size' \
+  '(-t --streams)'{-t,--streams=}'[number of compression streams]:number' \
+  '*:device:_zramctl_devices'
 
 # Local Variables:
 # mode: Shell-Script
