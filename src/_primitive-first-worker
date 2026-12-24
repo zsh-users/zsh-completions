@@ -1,0 +1,117 @@
+#compdef primitive-first-worker
+# SPDX-License-Identifier: MIT
+#
+# Authors: Primitive Systems
+# Origin: written for zsh-completions using @primitivesystemsdev/first-worker
+# Status: complete for 0.19.4
+#
+# Copyright (c) 2026 Agentic Commerce Inc.
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+local -a opts
+local separate='--separate-state:keep the queue in a separate state directory'
+
+# The CLI takes one action and its arguments in a fixed order.
+case "$CURRENT:$words[2]:$words[3]" in
+  2:*)
+    opts=(
+      '--init:create a local CSV worker or choose another starter'
+      '--check-input:check one JSON value from standard input offline'
+      '--check-entry:check a TypeScript export without running it'
+      '--size:replay a queue trace against a deadline and slot limit'
+      '--stage-job:stage a completed local job in a new directory'
+      '--compare-job:execute reviewed staged code and compare the saved result'
+      '--check-preview:check saved validation and deployment estimates offline'
+      '--json:run the local crash and retry demo and print JSON'
+      '--run-free-sample:start a real hosted sample (requires approval)'
+      '--help:show help'
+    )
+    ;;
+  3:--init:*)
+    opts=(
+      '--example:create an invoice worker with HTTP handlers'
+      '--forecast:create a stock forecast worker'
+      '--from:create a worker from a local module export'
+    )
+    ;;
+  4:--init:--(example|forecast)|7:--init:--from)
+    [[ $CURRENT == 4 || $words[5] == --name ]] || return 1
+    opts=( "$separate" )
+    ;;
+  5:--init:--from)
+    opts=( '--name:use a separate named worker directory' "$separate" )
+    ;;
+  6:--init:--from)
+    [[ $words[5] == --name ]] || return 1
+    _message 'worker label (1-32 lowercase letters, digits or hyphens, start with a letter or digit)'
+    return
+    ;;
+  3:--check-entry:*|4:--init:--from)
+    if [[ $PREFIX == *'#'* ]]; then
+      _message 'export name'
+      return
+    fi
+    # Both modes require ./file#export. Only local workers accept .mjs.
+    local ext='(ts|mts)' valid='[A-Za-z0-9_-][A-Za-z0-9_. -]#'
+    local dir=. part rel=${(Q)PREFIX} ret=1
+    [[ $rel == /* ]] && return 1
+    rel=${rel#./}
+    while [[ $rel == */* ]]; do
+      part=${rel%%/*}
+      [[ $part == ${~valid} && $part != (node_modules|*[.\ ]) ]] || return 1
+      dir=$dir/$part
+      [[ -L $dir ]] && return 1
+      rel=${rel#*/}
+    done
+    [[ $words[2] == --init ]] && ext='(ts|mts|mjs)'
+    [[ $PREFIX == ./* ]] || opts=(-P ./)
+    # An unquoted # is a pattern operator with EXTENDED_GLOB.
+    local sep='\#'
+    [[ -n $compstate[quote] ]] && sep='#'
+    _path_files "$opts[@]" -g "($valid~(node_modules|*[. ]))(/)" \
+        -S / -r / && ret=0
+    _path_files "$opts[@]" -g "($valid.$ext~*.d.(ts|mts))(.)" \
+        -S "$sep" -r '#' && ret=0
+    return $ret
+    ;;
+  3:--size:*) _message 'deadline in milliseconds (1-86400000)'; return ;;
+  4:--size:*) _message 'maximum slots (1-64)'; return ;;
+  5:--size:*) opts=( '--demo:use the six-report sample trace' ) ;;
+  3:--stage-job:*) _message 'completed request ID'; return ;;
+  4:--stage-job:*)
+    _message 'job name (1-31 lowercase letters, digits or hyphens, start with a letter, avoid calculation)'
+    return
+    ;;
+  5:--stage-job:*) _message 'new output directory'; return ;;
+  3:--(compare-job|check-preview):*) _path_files -/; return ;;
+  4:--check-preview:*) _files -X 'saved validation JSON'; return ;;
+  5:--check-preview:*) _files -X 'saved deployment preview JSON'; return ;;
+  6:--check-preview:*)
+    opts=( '--max-credit-micro-usd:limit the estimated credit for one run' )
+    ;;
+  7:--check-preview:*)
+    [[ $words[6] == --max-credit-micro-usd ]] || return 1
+    _message 'credit limit in whole micro-USD'
+    return
+    ;;
+  *) return 1 ;;
+esac
+
+_describe -O 'option' opts
