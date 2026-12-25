@@ -62,10 +62,18 @@ _node_args() {
 }
 
 _node_scripts() {
+  (( $+commands[jq] )) || return 1
   local -a scripts=()
-  if (( $+commands[jq] )) && [[ -e package.json ]]; then
-    scripts=(${(@f)"$(jq -r '.scripts | keys[]' package.json | sed 's/:/\\:/g')"})
-  fi
+  local dir=${PWD:A} manifest
+  while [[ $dir != / ]]; do
+    manifest=$dir/package.json
+    if [[ -f $manifest && -r $manifest && -s $manifest ]]; then
+      # Parse the whole input before emitting candidates. Node uses the first object.
+      scripts=(${(@f)"$(jq -rs '.[0] | objects | .scripts | objects | with_entries(select(.value | type == "string")) | keys[]' "$manifest" 2>/dev/null | sed 's/:/\\:/g')"})
+      break
+    fi
+    dir=${dir:h}
+  done
   _describe 'scripts' scripts
 }
 
