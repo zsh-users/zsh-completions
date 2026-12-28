@@ -728,48 +728,56 @@ _yarn_version() {
 (( $+functions[_yarn_workspace] )) ||
 _yarn_workspace() {
   local ret=1
-  local package_json=$(_yarn_package_json_path)
-  local package_dir=$(dirname $package_json)
+  local root=$PWD workspace name
+  local -A locations
+  local -a components
 
-  local -a workspaces=(${(@f)$(yarn workspaces list |sed 's/^.*: //')})
-  local -a components=()
-  for workspace in $workspaces[@]
-  do
-    if [[ "$workspace" != '.' && -d $workspace ]]; then
-      components+=$(basename "$workspace")
-    fi
+  # Yarn reports paths relative to the project, even from a child workspace.
+  while [[ $root != / && ! -f $root/yarn.lock ]]; do
+    root=$root:h
   done
+  [[ -f $root/yarn.lock ]] || root=$PWD
+
+  # Workspace names may be scoped or unrelated to the directory basename.
+  if (( $+commands[jq] || $+commands[perl] )); then
+    yarn workspaces list --json 2>/dev/null | {
+      if (( $+commands[jq] )); then
+        jq -r 'select(.name and .location) | .name + "\t" + .location' 2>/dev/null
+      else
+        perl -MJSON::PP -n -E 'binmode STDOUT, ":encoding(UTF-8)"; $r=decode_json($_); say "$r->{name}\t$r->{location}" if defined $r->{name}' 2>/dev/null
+      fi
+    } | while IFS=$'\t' read -r name workspace; do
+      [[ -n $name && $workspace != . ]] && locations[$name]="$root/$workspace"
+    done
+  else
+    for workspace in "${(@f)$(yarn workspaces list 2>/dev/null | sed 's/^.*: //')}"; do
+      [[ $workspace != . && -d $root/$workspace ]] && locations[$workspace:t]="$root/$workspace"
+    done
+  fi
+  components=( "${(@k)locations}" )
 
   _arguments -C -s \
     '(- *)'{-h,--help}'[Print this usage information]' \
-    '1:component:(($components))' \
+    '1:component:compadd -a components' \
     '*:: :->arg' \
     && ret=0
 
   case $state in
     (arg)
       local component="$words[1]"
-      local workspace_dir=""
-      for workspace in $workspaces[@]
-      do
-        local d=$(basename $workspace)
-        if [[ "$d" == $component ]]; then
-          workspace_dir=$workspace
-        fi
-      done
-
+      local workspace_dir=$locations[$component]
       local -a scripts=()
       if [[ -d $workspace_dir ]]; then
+        local package_json="$workspace_dir/package.json"
         if (( $+commands[jq] )); then
-          scripts=($(builtin cd $workspace_dir; jq -r '.scripts | keys | .[]' package.json 2>/dev/null))
+          scripts=("${(@f)$(jq -r '.scripts | keys[]' "$package_json" 2>/dev/null)}")
         elif (( $+commands[perl] )); then
-          local package_json="$workspace_dir/package.json"
-          scripts=($(cat "$package_json" | perl -0777 -MJSON::PP -n -E '$r=decode_json($_); do{($k=$_)=~s/:/\\:/g;say $k}for sort keys %{$r->{scripts}}' 2>/dev/null))
+          scripts=("${(@f)$(perl -0777 -MJSON::PP -n -E 'binmode STDOUT, ":encoding(UTF-8)"; say for sort keys %{decode_json($_)->{scripts}}' "$package_json" 2>/dev/null)}")
         fi
       fi
 
       _arguments \
-        '1:scripts:(($scripts))' \
+        '1:scripts:compadd -a scripts' \
         '*:: :_files' \
         && ret=0
     ;;
