@@ -1991,7 +1991,7 @@ _openssl_s_time() {
     '-cipher[allow TLSv1.2 and cipher list sent by the client to be modified]:ciperlist:_openssl_list_ciphers' \
     '-ciphersuites[allow the TLSv1.3 ciphersuites sent by the client to be modified]:val' \
     '-time[specify how long seconds this command should establish connections]:seconds' \
-    '-nameopt[specify how the subject or issuer names are displayed]:option:_openssl_nameopts' \
+    '-nameopt[specify how the subject or issuer names are displayed]:option:_openssl_name_display_options' \
     $openssl_trusted_certificate_options[@] \
     $openssl_provider_options[@] \
     $openssl_tls_flags[@]
@@ -2240,7 +2240,7 @@ _openssl_verify() {
     '-trusted[file or URI of trusted certificates]:file_or_uri:_files' \
     '-untrusted[file or URI of untrusted certificates to use for chain building]:file_or_uri:_files' \
     '-vfyopt[pass options to the signature algorithms during verify operations]:options' \
-    '-nameopt[specify how the subject or issuer names are displayed]:nameopt:_openssl_nameopts' \
+    '-nameopt[specify how the subject or issuer names are displayed]:nameopt:_openssl_name_display_options' \
     $openssl_trusted_certificate_options[@] \
     $openssl_verification_options[@] \
     $openssl_provider_options[@] \
@@ -2299,7 +2299,7 @@ _openssl_x509() {
     '-dates[print out the start and expiry dates of a certificate]' \
     '-subject[print the subject name]' \
     '-issuer[print the issuer name]' \
-    '-nameopt[how the subject or issuer names are displayed]:option:_openssl_nameopts' \
+    '-nameopt[how the subject or issuer names are displayed]:option:_openssl_name_display_options' \
     '-email[print the email address(es) if any]' \
     '(-hash -subject_hash)'{-hash,-subject_hash}'[print the "hash" of the certificate subject name]' \
     '-subject_hash_old[print the "hash" of the certificate subject name using the older algorithm]' \
@@ -2494,36 +2494,36 @@ _openssl_macopts() {
 
 _openssl_name_display_options() {
   local -a options=(
-    'compat:display the name using an old format from previous OpenSSL versions'
-    'RFC2253:display the name using the format defined in RFC 2253'
-    'oneline:display the name in one line more readable RFC 2253'
-    'multiline:display the name using multiple lines'
-    'esc_2253:escape the "special" characters in a field, as required by RFC 2253'
-    'esc_2254:escape the "special" characters in a field as required by RFC 2254 in a field'
-    'esc_ctrl:escape non-printable ASCII characters'
-    'esc_msb:escape any characters with the most significant bit set'
-    'use_quote:escapes some characters by surrounding the entire string with quotation marks'
-    'utf8:convert all strings to UTF-8 format first as required by RFC 2253'
-    'ignore_type:not attempt to interpret multibyte characters in any way'
-    'show_type:display the type of the ASN1 character string before the value'
-    'dump_der:output in hex format are displayed using the DER encoding of the field'
-    'dump_nostr:dump non-character strings, such as ASN.1 OCTET STRING'
-    'dump_all:dump all fields'
-    'dump_unknown:dump any field whose OID is not recognised by OpenSSL'
-    'sep_comma_plus:set comma as a separator'
-    'sep_comma_plus_space:set comma as a separator and put space after the separator'
-    'sep_semi_plus_space:set semi-colon as a separator and put space after the separator'
-    'sep_multiline:start each field on its own line'
-    'dn_rev:reverse the fields of the DN as required by RFC 2253'
-    'nofname:does not display the field at all'
-    'sname:use short name form'
-    'lname:use long name form'
-    'oid:represent the OID in numerical form'
-    'align:align field values'
-    'space_eq:place spaces round the equal sign'
+    'compat[display the name using an old format from previous OpenSSL versions]'
+    'RFC2253[display the name using the format defined in RFC 2253]'
+    'oneline[display the name in one line more readable RFC 2253]'
+    'multiline[display the name using multiple lines]'
+    'esc_2253[escape the "special" characters in a field, as required by RFC 2253]'
+    'esc_2254[escape the "special" characters in a field as required by RFC 2254 in a field]'
+    'esc_ctrl[escape non-printable ASCII characters]'
+    'esc_msb[escape any characters with the most significant bit set]'
+    'use_quote[escapes some characters by surrounding the entire string with quotation marks]'
+    'utf8[convert all strings to UTF-8 format first as required by RFC 2253]'
+    'ignore_type[not attempt to interpret multibyte characters in any way]'
+    'show_type[display the type of the ASN1 character string before the value]'
+    'dump_der[output in hex format are displayed using the DER encoding of the field]'
+    'dump_nostr[dump non-character strings, such as ASN.1 OCTET STRING]'
+    'dump_all[dump all fields]'
+    'dump_unknown[dump any field whose OID is not recognised by OpenSSL]'
+    'sep_comma_plus[set comma as a separator]'
+    'sep_comma_plus_space[set comma as a separator and put space after the separator]'
+    'sep_semi_plus_space[set semi-colon as a separator and put space after the separator]'
+    'sep_multiline[start each field on its own line]'
+    'dn_rev[reverse the fields of the DN as required by RFC 2253]'
+    'nofname[does not display the field at all]'
+    'sname[use short name form]'
+    'lname[use long name form]'
+    'oid[represent the OID in numerical form]'
+    'align[align field values]'
+    'space_eq[place spaces round the equal sign]'
   )
 
-  _values 'options' ${options}
+  _values -s , 'options' ${options}
 }
 
 _openssl_pass_phrase_options() {
