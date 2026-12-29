@@ -766,24 +766,35 @@ _yarn_workspace() {
     (arg)
       local component="$words[1]"
       local workspace_dir=$locations[$component]
-      local -a scripts=()
-      if [[ -d $workspace_dir ]]; then
-        local package_json="$workspace_dir/package.json"
-        if (( $+commands[jq] )); then
-          scripts=("${(@f)$(jq -r '.scripts | keys[]' "$package_json" 2>/dev/null)}")
-        elif (( $+commands[perl] )); then
-          scripts=("${(@f)$(perl -0777 -MJSON::PP -n -E 'binmode STDOUT, ":encoding(UTF-8)"; say for sort keys %{decode_json($_)->{scripts}}' "$package_json" 2>/dev/null)}")
-        fi
-      fi
+      [[ -d $workspace_dir ]] || return ret
 
       _arguments \
-        '1:scripts:compadd -a scripts' \
-        '*:: :_files' \
+        '1:command:_yarn_workspace_commands' \
+        '*:: :_files -W "$workspace_dir"' \
         && ret=0
     ;;
   esac
 
   return ret
+}
+
+# workspace_dir is set by _yarn_workspace. Query Yarn only at the command
+# position so completing file arguments does not start another process.
+_yarn_workspace_commands() {
+  local package_json="$workspace_dir/package.json"
+  local -aU commands_in_workspace
+
+  # Ask Yarn for accessible binaries, including those provided through PnP.
+  if (( $+commands[jq] )); then
+    commands_in_workspace=("${(@f)$(jq -r '.scripts // {} | keys[]' "$package_json" 2>/dev/null)}")
+    commands_in_workspace+=("${(@f)$(yarn --cwd "$workspace_dir" bin --json 2>/dev/null | jq -r '.name // empty' 2>/dev/null)}")
+  elif (( $+commands[perl] )); then
+    commands_in_workspace=("${(@f)$(perl -0777 -MJSON::PP -n -E 'binmode STDOUT, ":encoding(UTF-8)"; say for sort keys %{decode_json($_)->{scripts}}' "$package_json" 2>/dev/null)}")
+    commands_in_workspace+=("${(@f)$(yarn --cwd "$workspace_dir" bin --json 2>/dev/null |
+      perl -MJSON::PP -n -E 'binmode STDOUT, ":encoding(UTF-8)"; $r=decode_json($_); say $r->{name} if defined $r->{name}' 2>/dev/null)}")
+  fi
+
+  compadd -a commands_in_workspace
 }
 
 (( $+functions[_yarn_workspaces] )) ||
