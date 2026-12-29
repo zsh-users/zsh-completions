@@ -1,0 +1,11 @@
+#compdef bloodkit
+_bloodkit() {
+  local -a commands
+  commands=(
+    'build:Package Blood code as a WebAssembly npm module with JS/TS bindings'
+    'abi-check:Run ABI compatibility checks (fail on breaking changes)'
+    'release-check:Full CI release validation (build + abi-check + tarball verify)'
+  )
+  _describe 'command' commands
+}
+_bloodkit "$@"
