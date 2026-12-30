@@ -128,13 +128,13 @@ __nvm() {
           ;;
         (alias)
           _arguments \
-            '1:name' \
+            '1:name:__nvm_aliases' \
             '2:version:__nvm_installed_versions' \
             && ret=0
           ;;
         (unalias)
           _arguments \
-            '1:version:__nvm_installed_versions' \
+            '1:name:__nvm_aliases' \
             && ret=0
           ;;
         (reinstall-package)
@@ -192,11 +192,10 @@ __nvm_subcommands() {
 }
 
 __nvm_aliases() {
-  local aliases
-  if [[ -d $NVM_DIR/alias ]]; then
-    aliases=$(echo $NVM_DIR/alias/*(:t))
-  fi
-  echo "$aliases"
+  local -a names
+  [[ -n $NVM_DIR ]] || return 1
+  names=( "$NVM_DIR"/alias/*(N-.:t) )
+  _describe -t aliases 'alias' names "$@"
 }
 
 __nvm_versions() {
@@ -215,7 +214,13 @@ __nvm_installed_versions() {
     versions=(${(f)"$(nvm_ls)"})
   fi
 
-  versions=($versions $(__nvm_aliases))
+  if [[ -n $NVM_DIR ]]; then
+    local name
+    versions+=( "$NVM_DIR"/alias/*(N-.:t) )
+    for name in "$NVM_DIR"/alias/lts/*(N-.:t); do
+      versions+=( "lts/$name" )
+    done
+  fi
   _describe -t versions 'version' versions "$@"
 }
 
