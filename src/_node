@@ -305,7 +305,7 @@ _node() {
     '--vfs-load=[mount a directory or archive as a virtual file system]:path:_files' \
     "--watch[run in watch mode]" \
     '--watch-kill-signal=[kill signal to send to the process on watch mode restarts]:signal:_signals -s' \
-    "--watch-path=[path to watch]: :_node_files" \
+    "*--watch-path=[path to watch]: :_files" \
     '--watch-preserve-output[preserve outputs on watch mode restart]' \
     '--zero-fill-buffers[automatically zero-fill all newly allocated Buffer and SlowBuffer instances]' \
     $v8_options[@] \
