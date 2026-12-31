@@ -911,6 +911,11 @@ _yarn_scripts() {
     binaries=($(yarn bin 2>/dev/null | perl -wln -e 'm{^[^:]+:\s+([a-z]\S+)} and print $1' 2>/dev/null))
   fi
 
+  if (( $+opt_args[-B] || $+opt_args[--binaries-only] )); then
+    _wanted binaries expl 'binaries' compadd -a binaries
+    return
+  fi
+
   local -a scripts
   local package_json=$(_yarn_package_json_path)
 
