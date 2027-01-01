@@ -73,17 +73,25 @@ _jrnl() {
     '--short[Show only titles or line containing the search tags]' \
     '--config-override[Override configured key-value pair]:key_value' \
     '--config-file[Override default config file]:path:_files' \
+    '1:: :->firstargs' \
     '*:: :->args' \
     && ret=0
 
-  case $state in
-    (args)
-      if [[ $PREFIX = @* ]]; then
-        local -a tags=($(jrnl --tags 2>/dev/null | command grep -oE '@\S+'))
-        _describe -t tags 'tags' tags && ret=0
-      fi
-      ;;
-  esac
+  for curstate in "${state[@]}"; do
+    case $curstate in
+      (firstargs)
+        # journals
+        local -a journals=("${(f)$(jrnl --list | command grep -oP '(?<=^ \* )([^ ]+ +)*[^ ]+(?= +\-\>)')}")
+        _describe -t journals 'journals' journals && ret=0
+        ;;
+      (args)
+        if [[ $PREFIX = @* ]]; then  # tags
+          local -a tags=($(jrnl --tags 2>/dev/null | command grep -oE '@\S+'))
+          _describe -t tags 'tags' tags && ret=0
+        fi
+        ;;
+    esac
+  done
 
   return ret
 }
