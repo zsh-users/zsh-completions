@@ -911,7 +911,8 @@ _yarn_scripts() {
     binaries=($(yarn bin 2>/dev/null | perl -wln -e 'm{^[^:]+:\s+([a-z]\S+)} and print $1' 2>/dev/null))
   fi
 
-  if (( $+opt_args[-B] || $+opt_args[--binaries-only] )); then
+  # Options after the script name are passed through to the script.
+  if (( ${words[(i)-B]} < CURRENT || ${words[(i)--binaries-only]} < CURRENT )); then
     _wanted binaries expl 'binaries' compadd -a binaries
     return
   fi
