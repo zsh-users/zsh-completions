@@ -61,6 +61,18 @@ _node_args() {
   _node_files
 }
 
+_node_test_reporters() {
+  _alternative \
+    'reporters:built-in reporter:(tap spec dot junit lcov)' \
+    'files:reporter module:_files'
+}
+
+_node_test_destinations() {
+  _alternative \
+    'streams:stream:(stdout stderr)' \
+    'files:output file:_files'
+}
+
 _node_scripts() {
   (( $+commands[jq] )) || return 1
   local -a scripts=()
@@ -262,8 +274,8 @@ _node() {
     '--test-isolation=[configurations the type of test isolation used in the test runner]:isolation' \
     '--test-name-pattern=[run tests whose name matches this regular expression]:pattern' \
     '--test-only[run tests with "only" option set]' \
-    '*--test-reporter=[report test output using the given reporter]:reporter:(tap spec dot)' \
-    '*--test-reporter-destination=[report given reporter to the given destination]:destination:_files' \
+    '*--test-reporter=[report test output using the given reporter]:reporter:_node_test_reporters' \
+    '*--test-reporter-destination=[report given reporter to the given destination]:destination:_node_test_destinations' \
     '--test-rerun-failures=[specify the path to the rerun state file]:state file:_files' \
     '--test-shard=[run test at specific shard]:shard' \
     '--test-skip-pattern=[run tests whose name do not match this regular expression]' \
