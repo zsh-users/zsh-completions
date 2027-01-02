@@ -28,7 +28,7 @@
 # Description
 # -----------
 #
-#  Completion script for shellcheck v0.10.0 (https://github.com/koalaman/shellcheck)
+#  Completion script for shellcheck v0.12.0 (https://github.com/koalaman/shellcheck)
 #
 # ------------------------------------------------------------------------------
 # Authors
@@ -40,10 +40,11 @@
 
 _arguments \
   {-a,--check-sourced}'[include warnings from sourced file]' \
-  {-C,--color=}'[specify color]:color:(auto always never)' \
+  {-C-,--color=-}'[specify color]::color:(auto always never)' \
   {-i,--include=}'[consider only given types of warnings]:error code' \
   {-e,--exclude=}'[exclude given types of warnings]:error code' \
-  '--extended-analysis=[perform dataflow analysis]:bool:(true false)' \
+  '--extended-analysis=[perform dataflow analysis]:mode:(true local false)' \
+  '--files-from=[read input files from a file]:file:_files' \
   {-f,--format=}'[specify output format]:format:(checkstyle diff gcc json json1 quiet tty)' \
   '--list-optional[list checks disabled by default]' \
   "--norc[don't look for .shellcheckrc files]" \
